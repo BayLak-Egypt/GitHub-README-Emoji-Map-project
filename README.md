@@ -6,6 +6,14 @@ Use ready-made animated icons in your GitHub README via `?img=key` (or open them
 ```markdown
 [![ball](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://baylak-egypt.github.io/img.html?img=⚽)
 ```
+### OR
+
+```markdown
+
+<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%BD"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/Fun%20Bouncing%20Sticker%20by%20Studio%20Neuhaus.gif" alt="⚽" height="38" /></a>
+```
+
+
 
 <a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%92%EF%B8%8F"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif" alt="⚒️" height="38" /></a>
 <a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%9A%80"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif" alt="🚀" height="38" /></a>
