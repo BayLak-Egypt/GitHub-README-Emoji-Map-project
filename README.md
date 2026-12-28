@@ -1,6 +1,17 @@
 # GitHub README Emoji Map
 
+<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%92%EF%B8%8F"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif" alt="⚒️" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%9A%80"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif" alt="🚀" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%99%82"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-smile.gif" alt="🙂" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%8E%AD"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-edvard-munch.gif" alt="🎭" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%99%EF%B8%8F"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-setting.gif" alt="⚙️" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%A1"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-thunder.gif" alt="⚡" height="38" /></a>
+<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%BD"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/Fun%20Bouncing%20Sticker%20by%20Studio%20Neuhaus.gif" alt="⚽" height="38" /></a>
+
+
+
 Use ready-made animated icons in your GitHub README via `?img=key` (or open them through `img.html`).
+
 
 ## Quick Usage
 ```markdown
@@ -15,16 +26,9 @@ Use ready-made animated icons in your GitHub README via `?img=key` (or open them
 
 
 
-<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%92%EF%B8%8F"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif" alt="⚒️" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%9A%80"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif" alt="🚀" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%99%82"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-smile.gif" alt="🙂" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%F0%9F%8E%AD"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-edvard-munch.gif" alt="🎭" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%99%EF%B8%8F"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-setting.gif" alt="⚙️" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%A1"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-thunder.gif" alt="⚡" height="38" /></a>
-<a href="https://baylak-egypt.github.io/img.html?img=%E2%9A%BD"><img src="https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/Fun%20Bouncing%20Sticker%20by%20Studio%20Neuhaus.gif" alt="⚽" height="38" /></a>
+---
 
-
-
+### SOURCECODE PROJECT AND HOW USE
 
 Lightweight Google Apps Script web app that serves images and GIFs to GitHub READMEs via `?img=key` and includes a bilingual (`EN / AR`) admin panel backed by Google Sheets, automatic `Images` and `Stats` sheet creation, and per-key view tracking.
 
