@@ -1,36 +1,60 @@
-[![⚒️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%92%EF%B8%8F)[![🚀](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%9A%80)[![🙂](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-smile.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%99%82)[![🎭](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-edvard-munch.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%8E%AD)[![⚙️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-setting.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%99%EF%B8%8F)[![⚡](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-thunder.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%A1)[![⚽](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%BD)
+[![⚒️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%92%EF%B8%8F) [![🚀](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%9A%80) [![🙂](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-smile.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%99%82) [![🎭](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-edvard-munch.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%F0%9F%8E%AD) [![⚙️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-setting.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%99%EF%B8%8F) [![⚡](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-thunder.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%A1) [![⚽](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://script.google.com/macros/s/AKfycbz_slFtosDWxEeI4xLb2uk3cs0hjqe73Ij5v5Ky41T7spoyG2N-LpI1TPhe0SRHvn3f/exec?img=%E2%9A%BD)
 
 # GitHub README Emoji Map
-<img width="1296" height="581" alt="image" src="https://github.com/user-attachments/assets/12b81cdf-c863-408c-b8ba-5fc18a5fa40d" />
 
+Lightweight Google Apps Script web app that serves images and GIFs to GitHub READMEs via `?img=key` and includes a bilingual (`EN / AR`) admin panel backed by Google Sheets, automatic `Images` and `Stats` sheet creation, and per-key view tracking.
 
-<img width="1296" height="581" alt="image" src="https://github.com/user-attachments/assets/122c7aa9-49fd-478b-a747-67861b9df040" />
+<p align="center">
+  <img width="1296" height="581" alt="Admin Panel Preview 1" src="https://github.com/user-attachments/assets/12b81cdf-c863-408c-b8ba-5fc18a5fa40d" />
+  <br />
+  <img width="1296" height="581" alt="Admin Panel Preview 2" src="https://github.com/user-attachments/assets/122c7aa9-49fd-478b-a747-67861b9df040" />
+</p>
 
+---
 
-Lightweight Google Apps Script web app that serves images and GIFs to GitHub READMEs via `?img=key` and includes a bilingual (`EN / AR`) admin panel backed by Google Sheets.
+## Features
 
-## Quick Setup (3 Steps)
+- **Key-based Image Proxy (`?img=key`):** Serves direct image/GIF URLs or Google Drive file IDs with caching.
+- **Bilingual Admin Panel (`EN / AR`):** Add, edit in-place, delete, preview thumbnails, copy Raw Links or README Markdown, clear cache, and rotate the admin token hash.
+- **Auto-Provisioned Sheets:** Automatically creates `Images` (with a starter example) and `Stats` (for view counts) on first run.
+- **One-Time Admin Claim:** First visit to an unclaimed deployment requires a math check to generate the secret `?admin=` link.
 
-1. **Create the Sheet & Code**
-   - Open Google Apps Script and paste `main.gs` (make sure `SHEET_ID` match your spreadsheet).
-2. **Deploy as Web App**
-   - Click **Deploy > New deployment > Web app**.
-   - Set **Execute as:** `Me`, **Who has access:** `Anyone`.
-3. **Register & Manage**
-   - Open your Web App URL once to complete the one-time math check and get your `?admin=` link.
-   - Add or edit keys in the panel, then click **Copy Link** to copy either the **Raw Link** or the **README Icon** Markdown.
+---
 
-## Usage in README
+## How to Use (الاستخدام)
+
+1. **Open your admin panel:** Visit your private `YOUR_WEB_APP_URL?admin=YOUR_HASH` link.
+2. **Add or update an entry:** Enter a `key` (for example `wave`), choose `url` or `drive`, paste the URL or file ID, and save.
+3. **Copy & embed in your README:** Use **Copy Link** to grab either the **Raw Link** or the **README Icon** snippet:
 
 ```markdown
 [![wave](YOUR_WEB_APP_URL?img=wave)](YOUR_WEB_APP_URL?img=wave)
 ```
 
-## Notes
+4. **Track views:** Requests hitting `?img=key` increment the counter in `Stats` and appear in the **Views** column of the admin table.
 
-- Editing a row updates it in place; `ID` reflects the actual sheet row number.
+---
+
+## Self-Hosting & Setup (نقل الكود وتشغيله عندك)
+
+1. **Create a Google Sheet:** Create a new spreadsheet and copy its `SHEET_ID` from the URL.
+2. **Create the Apps Script project:** Open [Google Apps Script](https://script.google.com), paste your script code, and update `SHEET_ID`.
+3. **Deploy as Web App:**
+   - Click **Deploy > New deployment > Web app**.
+   - Set **Execute as:** `Me`.
+   - Set **Who has access:** `Anyone`.
+4. **Claim admin access:** Open the deployed Web App URL once, solve the math verification, and save your `?admin=` URL and `.txt` backup privately.
+5. **Update after code edits:** Whenever you modify the script, use **Deploy > Manage deployments > Edit > New version > Deploy**.
+
+---
+
+## Notes & Security
+
+- Never commit your `?admin=` URL or hash to a public repository; use **Rotate Hash** if it is ever exposed.
 - Click **Clear Cache** after manual edits made directly inside Google Sheets.
-- Never publish your secret `?admin=` URL inside a public repository.
+- GitHub's image proxy (Camo) caches README images, so live view increments may lag behind immediate page refreshes.
+
+---
 
 ## Author & Support
 
