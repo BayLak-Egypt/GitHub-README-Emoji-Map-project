@@ -7,7 +7,7 @@ Lightweight Google Apps Script web app that serves images and GIFs to GitHub REA
 ## Quick Setup (3 Steps)
 
 1. **Create the Sheet & Code**
-   - Open Google Apps Script and paste `main.gs` (make sure `SHEET_ID` and `SHEET_NAME` match your spreadsheet).
+   - Open Google Apps Script and paste `main.gs` (make sure `SHEET_ID` match your spreadsheet).
 2. **Deploy as Web App**
    - Click **Deploy > New deployment > Web app**.
    - Set **Execute as:** `Me`, **Who has access:** `Anyone`.
