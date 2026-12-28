@@ -2,7 +2,10 @@
 
 # GitHub README Emoji Map
 <img width="1296" height="581" alt="image" src="https://github.com/user-attachments/assets/12b81cdf-c863-408c-b8ba-5fc18a5fa40d" />
+
+
 <img width="1296" height="581" alt="image" src="https://github.com/user-attachments/assets/122c7aa9-49fd-478b-a747-67861b9df040" />
+
 
 Lightweight Google Apps Script web app that serves images and GIFs to GitHub READMEs via `?img=key` and includes a bilingual (`EN / AR`) admin panel backed by Google Sheets.
 
