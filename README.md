@@ -4,7 +4,7 @@ Use ready-made animated icons in your GitHub README via `?img=key` (or open them
 
 ## Quick Usage
 ```markdown
-[![ball](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://baylak-egypt.github.io/img.html?img=%E2%9A%BD)
+[![ball](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://baylak-egypt.github.io/img.html?img=⚽)
 ```
 
 [![⚒️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-tools.gif)](https://baylak-egypt.github.io/img.html?img=%E2%9A%92%EF%B8%8F) [![🚀](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-rocket.gif)](https://baylak-egypt.github.io/img.html?img=%F0%9F%9A%80) [![🙂](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-smile.gif)](https://baylak-egypt.github.io/img.html?img=%F0%9F%99%82) [![🎭](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-edvard-munch.gif)](https://baylak-egypt.github.io/img.html?img=%F0%9F%8E%AD) [![⚙️](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-setting.gif)](https://baylak-egypt.github.io/img.html?img=%E2%9A%99%EF%B8%8F) [![⚡](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-thunder.gif)](https://baylak-egypt.github.io/img.html?img=%E2%9A%A1) [![⚽](https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/img/icons8-ball.gif)](https://baylak-egypt.github.io/img.html?img=%E2%9A%BD)
