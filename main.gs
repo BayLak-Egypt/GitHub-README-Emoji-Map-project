@@ -1,11 +1,12 @@
 const SHEET_ID = 'HERE-ID';
+
+
+
+
+
+
 const SHEET_NAME = 'Images';
-
-
-
-
-
-
+const STATS_SHEET_NAME = 'Stats';
 const CACHE_KEY = 'BAYLAK_IMAGES_MAP_V1';
 const SOCIAL_CACHE_KEY = 'BAYLAK_SOCIAL_LINKS_V1';
 const SOCIAL_URL = 'https://raw.githubusercontent.com/BayLak-Egypt/baylak-egypt.github.io/refs/heads/main/mysocial.txt';
@@ -58,15 +59,72 @@ function mustAdmin_(hash) {
   if (!expected || !sameHash_(hash, expected)) throw new Error('Not found');
 }
 
-function sheet_() {
+function ensureSheet_(name, headers, sampleRow) {
   const ss = SpreadsheetApp.openById(SHEET_ID);
-  const sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['key', 'url_or_id', 'type', 'notes']);
-    sh.appendRow(['wave', 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif', 'url', 'Example']);
+    sh.appendRow(headers);
+    if (sampleRow) sh.appendRow(sampleRow);
     sh.setFrozenRows(1);
   }
   return sh;
+}
+
+function sheet_() {
+  return ensureSheet_(
+    SHEET_NAME,
+    ['key', 'url_or_id', 'type', 'notes'],
+    ['wave', 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif', 'url', 'Example']
+  );
+}
+
+function statsSheet_() {
+  return ensureSheet_(STATS_SHEET_NAME, ['key', 'views'], null);
+}
+
+function ensureSheets_() {
+  sheet_();
+  statsSheet_();
+}
+
+function getViewsMap_() {
+  const sh = statsSheet_();
+  const lastRow = sh.getLastRow();
+  const map = {};
+  if (lastRow < 2) return map;
+  const rows = sh.getRange(2, 1, lastRow - 1, 2).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    const k = cleanKey_(rows[i][0]);
+    if (!k) continue;
+    map[k] = Number(rows[i][1]) || 0;
+  }
+  return map;
+}
+
+function bumpView_(key) {
+  const k = cleanKey_(key);
+  if (!k) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return;
+  try {
+    const sh = statsSheet_();
+    const lastRow = sh.getLastRow();
+    if (lastRow >= 2) {
+      const keys = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < keys.length; i++) {
+        if (cleanKey_(keys[i][0]) === k) {
+          const cell = sh.getRange(i + 2, 2);
+          const next = (Number(cell.getValue()) || 0) + 1;
+          cell.setValue(next);
+          return;
+        }
+      }
+    }
+    sh.appendRow([k, 1]);
+  } catch (err) {
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function cleanKey_(k) {
@@ -201,7 +259,7 @@ function registerFirstAdmin(cid, answer, baseUrl) {
     const hash = randHex_(32);
     props.setProperty(ADMIN_HASH_PROP, hash);
     props.setProperty(data.key, '1');
-    sheet_();
+    ensureSheets_();
 
     const cleanBase = String(baseUrl || ScriptApp.getService().getUrl() || '').trim();
     return {
@@ -220,13 +278,17 @@ function adminVerify(hash) {
 
 function adminList(hash) {
   mustAdmin_(hash);
+  const viewsMap = getViewsMap_();
   return sheet_().getDataRange().getValues().slice(1).map(function (r, idx) {
+    const key = String(r[0] || '');
+    const k = cleanKey_(key);
     return {
       rowIndex: idx + 2,
-      key: String(r[0] || ''),
+      key: key,
       urlOrId: String(r[1] || ''),
       type: String(r[2] || 'url'),
-      notes: String(r[3] || '')
+      notes: String(r[3] || ''),
+      views: viewsMap[k] || 0
     };
   });
 }
@@ -298,6 +360,16 @@ function adminRotate(hash) {
   return next;
 }
 
+function renderImgHtml_(dataUri, key) {
+  return HtmlService.createHtmlOutput(
+    '<meta name="referrer" content="no-referrer">' +
+    '<style>html,body{height:100%;width:100%;margin:0;background:transparent;overflow:hidden}' +
+    'body{display:flex;align-items:center;justify-content:center}' +
+    'img{max-width:100%;max-height:100%;height:auto;display:block}</style>' +
+    '<img src="' + dataUri + '" alt="' + String(key || '').replace(/"/g, '&quot;') + '">'
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const baseUrl = getServiceUrl_(e);
@@ -307,6 +379,7 @@ function doGet(e) {
     if (!expected || !sameHash_(p.admin, expected)) {
       return ContentService.createTextOutput('Not found');
     }
+    ensureSheets_();
     return HtmlService.createHtmlOutput(adminHtml_(String(p.admin).trim(), baseUrl, getSocialLinks_()))
       .setTitle('Panel admin GitHub README Emoji Map')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -330,13 +403,44 @@ function doGet(e) {
   const entry = k && imagesMap_()[k];
   if (!entry) return ContentService.createTextOutput('Not found');
 
+  bumpView_(k);
+
   const url = entry.type === 'drive'
     ? 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(entry.target)
     : entry.target;
 
+  const imgCacheKey = 'BAYLAK_IMG_B64_' + k;
+  const cache = CacheService.getScriptCache();
+  const cachedDataUri = cache.get(imgCacheKey);
+  if (cachedDataUri) {
+    return renderImgHtml_(cachedDataUri, k);
+  }
+
+  try {
+    const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, deadline: 10 });
+    if (resp.getResponseCode() === 200) {
+      const blob = resp.getBlob();
+      const bytes = blob.getBytes();
+      const rawCt = String(blob.getContentType() || 'image/png').toLowerCase();
+      const isImg = rawCt.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.test(url);
+
+      if (bytes.length > 0 && isImg) {
+        const mime = rawCt.indexOf('image/') === 0 ? rawCt.split(';')[0] : 'image/gif';
+        const dataUri = 'data:' + mime + ';base64,' + Utilities.base64Encode(bytes);
+        if (bytes.length < 70000) {
+          try { cache.put(imgCacheKey, dataUri, 900); } catch (eCache) {}
+        }
+        return renderImgHtml_(dataUri, k);
+      }
+    }
+  } catch (err) {}
+
   return HtmlService.createHtmlOutput(
-    '<meta name="referrer" content="no-referrer"><script>location.replace(' + JSON.stringify(url) + ');</script>'
-  );
+    '<meta name="referrer" content="no-referrer">' +
+    '<style>html,body{height:100%;margin:0;background:#0b1120;color:#e2e8f0;font-family:system-ui;display:flex;align-items:center;justify-content:center}</style>' +
+    '<div style="text-align:center;padding:24px"><p>Could not proxy image directly.</p>' +
+    '<a target="_blank" rel="noopener" href="' + url + '" style="color:#60a5fa">Open image</a></div>'
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function autoLoginHtml_(baseUrl) {
@@ -533,18 +637,21 @@ function adminHtml_(hash, baseUrl, social) {
     '.copy-menu button{display:block;width:100%;text-align:start;background:transparent;color:#e2e8f0;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:600}',
     '.copy-menu button:hover{background:#1e293b;color:#93c5fd}',
     '.copy-menu small{display:block;color:#94a3b8;font-weight:400;font-size:11px;margin-top:2px}',
-    'table{width:100%;min-width:860px;border-collapse:collapse;font-size:13px}',
+    'table{width:100%;min-width:930px;border-collapse:collapse;font-size:13px}',
     'th{color:#94a3b8;font-weight:600;white-space:nowrap}',
     'th,td{border-bottom:1px solid #1f2937;padding:12px 10px;text-align:start;vertical-align:middle}',
     'td.url-col{word-break:break-all;max-width:340px}',
-    'td.notes-col{min-width:180px;max-width:280px}',
-    '.id-cell,.key-cell,.type-cell,.act-cell{white-space:nowrap}',
+    'td.notes-col{min-width:160px;max-width:260px}',
+    '.id-cell,.key-cell,.type-cell,.views-cell,.act-cell{white-space:nowrap}',
     '.id-cell{font-weight:700;color:#93c5fd}',
     '.key-cell{font-weight:600;color:#f8fafc}',
-    '.thumb-wrap{width:126px;height:72px;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0b1120;display:flex;align-items:center;justify-content:center;position:relative}',
-    '.thumb-wrap img{max-width:100%;max-height:100%;object-fit:contain;display:block}',
-    '.thumb-err{font-size:12px;color:#fca5a5;padding:6px;text-align:center;font-weight:600}',
-    '.thumb-ok{position:absolute;bottom:4px;right:4px;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(5,46,22,.9);color:#4ade80;border:1px solid #166534}',
+    '.views-cell{font-weight:700;color:#34d399}',
+    '@keyframes rgbGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}',
+    '.thumb-wrap{width:126px;height:72px;border-radius:10px;overflow:hidden;border:1px solid rgba(148,163,184,.35);background:linear-gradient(120deg,rgba(239,68,68,.22),rgba(34,197,94,.22),rgba(59,130,246,.24),rgba(168,85,247,.22));background-size:260% 260%;animation:rgbGlow 9s ease-in-out infinite;display:flex;align-items:center;justify-content:center;position:relative}',
+    '.thumb-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.12),rgba(15,23,42,.38) 72%);pointer-events:none}',
+    '.thumb-wrap img{position:relative;z-index:1;max-width:100%;max-height:100%;object-fit:contain;display:block}',
+    '.thumb-err{position:relative;z-index:1;font-size:12px;color:#fecaca;padding:6px;text-align:center;font-weight:600}',
+    '.thumb-ok{position:absolute;z-index:2;bottom:4px;right:4px;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(5,46,22,.9);color:#4ade80;border:1px solid #166534}',
     '.socials{display:flex;flex-wrap:wrap;gap:10px}',
     '.soc-link{display:inline-flex;align-items:center;gap:8px;background:#0b1120;border:1px solid #334155;color:#e2e8f0;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:13px}',
     '.soc-link:hover{border-color:#60a5fa;color:#93c5fd}',
@@ -587,7 +694,7 @@ function adminHtml_(hash, baseUrl, social) {
     '</div>',
     '<div class="box">',
     '  <h3 id="tTable" style="margin-top:0">Current Rows</h3>',
-    '  <table><thead><tr><th id="thId">ID</th><th id="thPrev">Preview</th><th id="thKey">Key</th><th id="thType">Type</th><th id="thUrl">URL / ID</th><th id="thNotes">Notes</th><th id="thAct">Actions</th></tr></thead><tbody id="tb"></tbody></table>',
+    '  <table><thead><tr><th id="thId">ID</th><th id="thPrev">Preview</th><th id="thKey">Key</th><th id="thType">Type</th><th id="thViews">Views</th><th id="thUrl">URL / ID</th><th id="thNotes">Notes</th><th id="thAct">Actions</th></tr></thead><tbody id="tb"></tbody></table>',
     '</div>',
     '<div id="copyMenu" class="copy-menu" role="menu">',
     '  <button type="button" id="mRaw" onclick="pickCopy(\'raw\')"></button>',
@@ -629,8 +736,8 @@ function adminHtml_(hash, baseUrl, social) {
     '  }',
     '  if (H) saveHash(H);',
     '  var T = {',
-    '    en:{dir:"ltr",sub:"Manage GitHub README images",reload:"Reload",cache:"Clear Cache",rot:"Rotate Hash",logout:"Logout",form:"Add or Update Image (URL only)",editBadge:"Editing Row #",cancelEdit:"Cancel Edit",keyPh:"Key e.g. wave",urlPh:"Direct image/GIF URL or Drive File ID",notesPh:"Notes (optional)",save:"Save & Clear Cache",update:"Update Row #",table:"Current Rows (Sheet Order)",thId:"ID",thPrev:"Preview",thKey:"Key",thType:"Type",thUrl:"URL / ID",thNotes:"Notes",thAct:"Actions",edit:"Edit",del:"Delete",copyImg:"Copy Link",rawTitle:"Raw Link",rawSub:"Direct ?img=key URL",readmeTitle:"README Icon",readmeSub:"Markdown icon for GitHub",copiedRaw:"Raw link copied",copiedReadme:"README icon code copied",copyFail:"Copy blocked by browser",okImg:"OK",errImg:"Broken",soc:"Social Links",noSoc:"No social links loaded",crypto:"Crypto Support",paypal:"PayPal",ready:"Ready",loading:"Loading...",confirmDel:"Delete ",confirmRot:"Rotate hash?",copy:"Copy Link",txt:"Save .txt",go:"Go to Admin",loggedOut:"Session cleared from browser",OK_ADDED:"Added",OK_UPDATED:"Updated",OK_DELETED:"Deleted",OK_CACHE:"Cache cleared",MISSING_FIELDS:"Key and URL are required",NOT_FOUND:"Not found",DELETE_FAILED:"Delete failed"},',
-    '    ar:{dir:"rtl",sub:"إدارة روابط الصور لـ GitHub README",reload:"تحديث الجدول",cache:"مسح الكاش",rot:"تدوير الهاش",logout:"خروج",form:"إضافة أو تعديل صورة (رابط فقط)",editBadge:"تعديل الصف #",cancelEdit:"إلغاء التعديل",keyPh:"الرمز مثل: wave",urlPh:"رابط الصورة/GIF المباشر أو Drive File ID",notesPh:"ملاحظة (اختياري)",save:"حفظ وتحديث الكاش",update:"تحديث الصف #",table:"الجدول الحالي (حسب ترتيب الشيت)",thId:"ID",thPrev:"الصورة",thKey:"الرمز",thType:"النوع",thUrl:"الرابط / ID",thNotes:"ملاحظة",thAct:"الإجراءات",edit:"تعديل",del:"حذف",copyImg:"نسخ رابط",rawTitle:"رابط خام",rawSub:"رابط مباشر ?img=key",readmeTitle:"كود README (أيقونة)",readmeSub:"Markdown لوضعها كأيقونة في GitHub",copiedRaw:"تم نسخ الرابط الخام",copiedReadme:"تم نسخ كود أيقونة README",copyFail:"تعذر النسخ تلقائيًا في المتصفح",okImg:"شغالة",errImg:"خطأ",soc:"روابط التواصل الاجتماعي",noSoc:"لم يتم تحميل روابط التواصل",crypto:"دعم عملات مشفرة",paypal:"باي بال",ready:"جاهز",loading:"جاري التحميل...",confirmDel:"حذف ",confirmRot:"تغيير الهاش؟",copy:"نسخ الرابط",txt:"حفظ كملف .txt",go:"الانتقال إليه",loggedOut:"تم مسح الجلسة من المتصفح",OK_ADDED:"تمت الإضافة",OK_UPDATED:"تم التحديث",OK_DELETED:"تم الحذف",OK_CACHE:"تم مسح الكاش",MISSING_FIELDS:"الرمز والرابط مطلوبان",NOT_FOUND:"غير موجود",DELETE_FAILED:"فشل الحذف"}',
+    '    en:{dir:"ltr",sub:"Manage GitHub README images",reload:"Reload",cache:"Clear Cache",rot:"Rotate Hash",logout:"Logout",form:"Add or Update Image (URL only)",editBadge:"Editing Row #",cancelEdit:"Cancel Edit",keyPh:"Key e.g. wave",urlPh:"Direct image/GIF URL or Drive File ID",notesPh:"Notes (optional)",save:"Save & Clear Cache",update:"Update Row #",table:"Current Rows (Sheet Order)",thId:"ID",thPrev:"Preview",thKey:"Key",thType:"Type",thViews:"Views",thUrl:"URL / ID",thNotes:"Notes",thAct:"Actions",edit:"Edit",del:"Delete",copyImg:"Copy Link",rawTitle:"Raw Link",rawSub:"Direct ?img=key URL",readmeTitle:"README Icon",readmeSub:"Markdown icon for GitHub",copiedRaw:"Raw link copied",copiedReadme:"README icon code copied",copyFail:"Copy blocked by browser",okImg:"OK",errImg:"Broken",soc:"Social Links",noSoc:"No social links loaded",crypto:"Crypto Support",paypal:"PayPal",ready:"Ready",loading:"Loading...",confirmDel:"Delete ",confirmRot:"Rotate hash?",copy:"Copy Link",txt:"Save .txt",go:"Go to Admin",loggedOut:"Session cleared from browser",OK_ADDED:"Added",OK_UPDATED:"Updated",OK_DELETED:"Deleted",OK_CACHE:"Cache cleared",MISSING_FIELDS:"Key and URL are required",NOT_FOUND:"Not found",DELETE_FAILED:"Delete failed"},',
+    '    ar:{dir:"rtl",sub:"إدارة روابط الصور لـ GitHub README",reload:"تحديث الجدول",cache:"مسح الكاش",rot:"تدوير الهاش",logout:"خروج",form:"إضافة أو تعديل صورة (رابط فقط)",editBadge:"تعديل الصف #",cancelEdit:"إلغاء التعديل",keyPh:"الرمز مثل: wave",urlPh:"رابط الصورة/GIF المباشر أو Drive File ID",notesPh:"ملاحظة (اختياري)",save:"حفظ وتحديث الكاش",update:"تحديث الصف #",table:"الجدول الحالي (حسب ترتيب الشيت)",thId:"ID",thPrev:"الصورة",thKey:"الرمز",thType:"النوع",thViews:"المشاهدات",thUrl:"الرابط / ID",thNotes:"ملاحظة",thAct:"الإجراءات",edit:"تعديل",del:"حذف",copyImg:"نسخ رابط",rawTitle:"رابط خام",rawSub:"رابط مباشر ?img=key",readmeTitle:"كود README (أيقونة)",readmeSub:"Markdown لوضعها كأيقونة في GitHub",copiedRaw:"تم نسخ الرابط الخام",copiedReadme:"تم نسخ كود أيقونة README",copyFail:"تعذر النسخ تلقائيًا في المتصفح",okImg:"شغالة",errImg:"خطأ",soc:"روابط التواصل الاجتماعي",noSoc:"لم يتم تحميل روابط التواصل",crypto:"دعم عملات مشفرة",paypal:"باي بال",ready:"جاهز",loading:"جاري التحميل...",confirmDel:"حذف ",confirmRot:"تغيير الهاش؟",copy:"نسخ الرابط",txt:"حفظ كملف .txt",go:"الانتقال إليه",loggedOut:"تم مسح الجلسة من المتصفح",OK_ADDED:"تمت الإضافة",OK_UPDATED:"تم التحديث",OK_DELETED:"تم الحذف",OK_CACHE:"تم مسح الكاش",MISSING_FIELDS:"الرمز والرابط مطلوبان",NOT_FOUND:"غير موجود",DELETE_FAILED:"فشل الحذف"}',
     '  };',
     '  function msg(t){ document.getElementById("msg").textContent = (T[LANG] && T[LANG][t]) || t; }',
     '  function esc(s){ return String(s).replace(/[&<>"\']/g, function(m){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","\'":"&#39;"})[m]; }); }',
@@ -671,10 +778,10 @@ function adminHtml_(hash, baseUrl, social) {
     '    if (menu) menu.style.display = "none";',
     '    COPY_TARGET = null;',
     '  }',
-    '  function openCopyMenu(btn, key, rawUrl){',
+    '  function openCopyMenu(btn, key, rawUrl, previewUrl){',
     '    var menu = document.getElementById("copyMenu");',
     '    var d = T[LANG];',
-    '    COPY_TARGET = { key: key, rawUrl: rawUrl };',
+    '    COPY_TARGET = { key: key, rawUrl: rawUrl, previewUrl: previewUrl };',
     '    document.getElementById("mRaw").innerHTML = esc(d.rawTitle) + "<small>" + esc(d.rawSub) + "</small>";',
     '    document.getElementById("mReadme").innerHTML = esc(d.readmeTitle) + "<small>" + esc(d.readmeSub) + "</small>";',
     '    var rect = btn.getBoundingClientRect();',
@@ -690,7 +797,8 @@ function adminHtml_(hash, baseUrl, social) {
     '    if (!COPY_TARGET) return;',
     '    var k = COPY_TARGET.key || "icon";',
     '    var raw = COPY_TARGET.rawUrl || "";',
-    '    var text = mode === "readme" ? ("[![" + k + "](" + raw + ")](" + raw + ")") : raw;',
+    '    var imgSrc = COPY_TARGET.previewUrl || raw;',
+    '    var text = mode === "readme" ? ("[![" + k + "](" + imgSrc + ")](" + raw + ")") : raw;',
     '    hideCopyMenu();',
     '    copyTextSafe(text, function(ok){',
     '      if (ok) msg(mode === "readme" ? "copiedReadme" : "copiedRaw");',
@@ -752,6 +860,7 @@ function adminHtml_(hash, baseUrl, social) {
     '    document.getElementById("notes").placeholder = d.notesPh;',
     '    document.getElementById("thId").textContent = d.thId; document.getElementById("thPrev").textContent = d.thPrev;',
     '    document.getElementById("thKey").textContent = d.thKey; document.getElementById("thType").textContent = d.thType;',
+    '    document.getElementById("thViews").textContent = d.thViews;',
     '    document.getElementById("thUrl").textContent = d.thUrl; document.getElementById("thNotes").textContent = d.thNotes; document.getElementById("thAct").textContent = d.thAct;',
     '    syncFormMode();',
     '    renderSocials(); load();',
@@ -780,9 +889,10 @@ function adminHtml_(hash, baseUrl, social) {
     '          "<td><div class=\\"thumb-wrap\\"><img src=\\"" + esc(previewUrl) + "\\" alt=\\"" + esc(r.key) + "\\" referrerpolicy=\\"no-referrer\\" onload=\\"markImg(this,true)\\" onerror=\\"markImg(this,false)\\"></div></td>" +',
     '          "<td class=\\"key-cell\\">" + esc(r.key) + "</td>" +',
     '          "<td class=\\"type-cell\\">" + esc(r.type) + "</td>" +',
+    '          "<td class=\\"views-cell\\">" + esc(r.views || 0) + "</td>" +',
     '          "<td class=\\"url-col\\"><a target=\\"_blank\\" rel=\\"noopener\\" href=\\"" + esc(previewUrl) + "\\" style=\\"color:#60a5fa\\">" + esc(r.urlOrId) + "</a></td>" +',
     '          "<td class=\\"notes-col\\">" + esc(r.notes) + "</td>" +',
-    '          "<td class=\\"act-cell\\"><button type=\\"button\\" class=\\"edit\\" data-row=\\"" + r.rowIndex + "\\">" + d.edit + "</button><button type=\\"button\\" class=\\"copy-img\\" data-key=\\"" + esc(r.key) + "\\" data-url=\\"" + esc(readmeUrl) + "\\">" + d.copyImg + "</button><button type=\\"button\\" class=\\"del\\" data-row=\\"" + r.rowIndex + "\\" data-key=\\"" + esc(r.key) + "\\">" + d.del + "</button></td>" +',
+    '          "<td class=\\"act-cell\\"><button type=\\"button\\" class=\\"edit\\" data-row=\\"" + r.rowIndex + "\\">" + d.edit + "</button><button type=\\"button\\" class=\\"copy-img\\" data-key=\\"" + esc(r.key) + "\\" data-url=\\"" + esc(readmeUrl) + "\\" data-preview=\\"" + esc(previewUrl) + "\\">" + d.copyImg + "</button><button type=\\"button\\" class=\\"del\\" data-row=\\"" + r.rowIndex + "\\" data-key=\\"" + esc(r.key) + "\\">" + d.del + "</button></td>" +',
     '        "</tr>";',
     '      }).join("");',
     '      msg("ready");',
@@ -821,10 +931,11 @@ function adminHtml_(hash, baseUrl, social) {
     '      ev.preventDefault();',
     '      var u = copyBtn.getAttribute("data-url") || "";',
     '      var k = copyBtn.getAttribute("data-key") || "icon";',
+    '      var pUrl = copyBtn.getAttribute("data-preview") || "";',
     '      if (COPY_TARGET && COPY_TARGET.rawUrl === u && document.getElementById("copyMenu").style.display === "block") {',
     '        hideCopyMenu();',
     '      } else {',
-    '        openCopyMenu(copyBtn, k, u);',
+    '        openCopyMenu(copyBtn, k, u, pUrl);',
     '      }',
     '      return;',
     '    }',
